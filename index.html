@@ -339,6 +339,7 @@ document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 
 // המלצות מאושרות בלבד: {text, name, company, role}
 const reviews=[
+ {rating:5,name:'רינה',role:'',company:'תאגיד',text:'חברה אמינה ומקצועית, שירות אדיב, רמה גבוהה. ממליצה בחום!'},
  {rating:5,name:'דור',role:'',company:'',text:'איש מקצוע ברמה הגבוהה ביותר. אמין ומסור, תמיד נגיש וזמין! ממליץ בחום!'}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
