@@ -7,7 +7,8 @@
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:search" content="דף נחיתה רציני ויוקרתי בעברית, בשחור לבן ואפור, לעסק שמספק מגורים לעובדים זרים לחברות כוח אדם. תמונה גדולה במסך הפתיחה, קווים דקים, שאלות נפוצות, טופס המלצה וטופס הצעה שנשלחים בוואטסאפ.">
 <meta property="og:title" content="AA שירותי קרקע לעובדים זרים">
-<meta property="og:image" content="thumb.jpg">
+<meta property="og:image" content="https://aa-projects.my/thumb.jpg">
+<meta property="og:url" content="https://aa-projects.my/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -206,9 +207,10 @@ details p{margin:0;padding:0 0 26px;color:var(--mut);max-width:640px}
 #reviews .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:72px;padding-block:120px}
 #reviews h2{font-size:clamp(32px,3.6vw,48px)}
 #reviews .side p{color:var(--mut);margin:20px 0 0}
-.rgrid{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.rgrid{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:24px;margin-bottom:40px}
 .rcard{margin:0;background:#fff;padding:34px;border:1px solid var(--line)}
 .rcard blockquote{margin:0 0 20px;font-size:20px;font-weight:300;line-height:1.6}
+.rcard .rst{color:#C9A227;font-size:20px;letter-spacing:3px;margin-bottom:12px}
 .rcard figcaption{font-weight:500}.rcard figcaption span{display:block;font-weight:400;color:var(--mut);font-size:15px}
 form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:22px 20px}
 form .full{grid-column:1/-1}
@@ -224,6 +226,7 @@ textarea{resize:vertical}
 </style>
 <section id="reviews">
 <div class="wrap">
+<div id="rh" style="grid-column:1/-1;display:none"><div class="lbl">מה אומרים עלינו</div><h2>לקוחות <b>ממליצים.</b></h2></div>
 <div class="rgrid" id="rg"></div>
 <div class="side rv"><div class="lbl">המלצות</div><h2>עובדים איתנו? <b>נשמח לשמוע.</b></h2><p>ההמלצה נשלחת אלינו ומתפרסמת כאן לאחר אישור.</p></div>
 <form id="rf" class="rv">
@@ -335,11 +338,14 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 
 // המלצות מאושרות בלבד: {text, name, company, role}
-const reviews=[];
+const reviews=[
+ {rating:5,name:'דור',role:'',company:'',text:'איש מקצוע ברמה הגבוהה ביותר. אמין ומסור, תמיד נגיש וזמין! ממליץ בחום!'}
+];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rg=document.getElementById('rg');
-if(reviews.length)rg.innerHTML=reviews.map(r=>'<figure class="rcard"><blockquote>'+esc(r.text)+'</blockquote><figcaption>'+esc(r.name)+'<span>'+esc([r.role,r.company].filter(Boolean).join(', '))+'</span></figcaption></figure>').join('');
+if(reviews.length)rg.innerHTML=reviews.map(r=>'<figure class="rcard"><div class="rst" aria-label="'+(r.rating||5)+' מתוך 5">'+'★'.repeat(r.rating||5)+'</div><blockquote>'+esc(r.text)+'</blockquote><figcaption>'+esc(r.name)+'<span>'+esc([r.role,r.company].filter(Boolean).join(', '))+'</span></figcaption></figure>').join('');
 else rg.style.display='none';
+if(reviews.length)document.getElementById('rh').style.display='block';
 
 const sb=document.getElementById('stars');let rate=5;
 const star='<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>';
