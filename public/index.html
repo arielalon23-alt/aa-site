@@ -228,14 +228,14 @@ textarea{resize:vertical}
 <div class="wrap">
 <div id="rh" style="grid-column:1/-1;display:none"><div class="lbl">מה אומרים עלינו</div><h2>לקוחות <b>ממליצים.</b></h2></div>
 <div class="rgrid" id="rg"></div>
-<div class="side rv"><div class="lbl">המלצות</div><h2>עובדים איתנו? <b>נשמח לשמוע.</b></h2><p>ההמלצה נשלחת אלינו ומתפרסמת כאן לאחר אישור.</p></div>
+<div class="side rv"><div class="lbl">המלצות</div><h2>עובדים איתנו? <b>נשמח לשמוע.</b></h2><p>כתבו כמה מילים על השירות, וההמלצה תופיע כאן מיד.</p></div>
 <form id="rf" class="rv">
 <fieldset class="rate full"><legend>דירוג</legend><span id="stars"></span></fieldset>
 <label>שם מלא<input name="name" autocomplete="name"></label>
 <label>חברה<input name="company" autocomplete="organization"></label>
 <label>תפקיד<input name="role"></label>
 <label class="full">ההמלצה<textarea name="text" rows="3"></textarea></label>
-<div class="full" style="display:flex;flex-wrap:wrap;align-items:center;gap:20px"><a class="btn wa" id="rvbtn" target="_blank" rel="noopener" href="#">שליחת ההמלצה</a><p class="note" id="rmsg" role="status" aria-live="polite">ההמלצה תפורסם באתר לאחר אישור.</p></div>
+<div class="full" style="display:flex;flex-wrap:wrap;align-items:center;gap:20px"><a class="btn wa" id="rvbtn" target="_blank" rel="noopener" href="#">שליחת ההמלצה</a><p class="note" id="rmsg" role="status" aria-live="polite">ההמלצה תופיע באתר מיד לאחר השליחה.</p></div>
 <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 </form>
 </div>
@@ -378,7 +378,8 @@ rb.addEventListener('click',async e=>{
     const r=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
     if(!r.ok)throw new Error();
     rf.querySelectorAll('input,textarea').forEach(i=>{if(i.name)i.value=''});rate=5;rup();
-    rmsg.textContent='תודה רבה! ההמלצה התקבלה ותפורסם באתר לאחר אישור.';
+    rmsg.textContent='תודה רבה! ההמלצה פורסמה.';
+    fetch('/api/reviews',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(list=>{if(Array.isArray(list)){showReviews(list);document.getElementById('rh').scrollIntoView({behavior:'smooth'})}}).catch(()=>{});
   }catch(err){
     rmsg.innerHTML='לא הצלחנו לשלוח כרגע. אפשר לשלוח את ההמלצה <a href="'+rb.href+'" target="_blank" rel="noopener">בוואטסאפ</a>.';
   }finally{rsending=false}

@@ -171,7 +171,7 @@ function createApp({ pool, adminPassword }) {
     if (!(rating >= 1 && rating <= 5)) rating = 5;
     if (!name || text.length < 3) return res.status(400).json({ error: 'נא למלא שם וטקסט להמלצה' });
     await pool.query(
-      `INSERT INTO reviews (name, company, role, rating, text, status) VALUES ($1,$2,$3,$4,$5,'pending')`,
+      `INSERT INTO reviews (name, company, role, rating, text, status) VALUES ($1,$2,$3,$4,$5,'approved')`,
       [name, str(b.company, 120), str(b.role, 80), rating, text]
     );
     res.json({ ok: true });

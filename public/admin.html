@@ -158,7 +158,7 @@ function renderReviews(){
   if(!reviews.length){$('revs').innerHTML='<div class="empty">אין המלצות עדיין</div>';return}
   $('revs').innerHTML=groups.map(([st,title])=>{
     const list=reviews.filter(r=>r.status===st);
-    if(!list.length&&st!=='pending')return '';
+    if(!list.length)return '';
     return '<div class="sec">'+title+' ('+list.length+')</div><div class="list">'+(list.length?list.map(r=>{
       const who=[r.role,r.company].filter(Boolean).join(', ');
       const btns=st==='pending'?'<button type="button" class="btn dark" data-rs="approved">אישור ופרסום</button><button type="button" class="btn" data-rs="hidden">לא לפרסם</button>'
