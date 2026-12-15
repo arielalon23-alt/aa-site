@@ -235,7 +235,8 @@ textarea{resize:vertical}
 <label>חברה<input name="company" autocomplete="organization"></label>
 <label>תפקיד<input name="role"></label>
 <label class="full">ההמלצה<textarea name="text" rows="3"></textarea></label>
-<div class="full" style="display:flex;flex-wrap:wrap;align-items:center;gap:20px"><a class="btn wa" id="rvbtn" target="_blank" rel="noopener" href="#">שליחת ההמלצה</a><p class="note">תיפתח הודעת וואטסאפ מוכנה לשליחה.</p></div>
+<div class="full" style="display:flex;flex-wrap:wrap;align-items:center;gap:20px"><a class="btn wa" id="rvbtn" target="_blank" rel="noopener" href="#">שליחת ההמלצה</a><p class="note" id="rmsg" role="status" aria-live="polite">ההמלצה תפורסם באתר לאחר אישור.</p></div>
+<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 </form>
 </div>
 </section>
@@ -283,6 +284,7 @@ textarea{resize:vertical}
 <label>מספר עובדים<input name="workers" type="number" inputmode="numeric" min="1"></label>
 <label class="full">מועד כניסה מבוקש<input name="date" type="date"></label>
 <datalist id="origins"><option value="הודו"><option value="סרי לנקה"><option value="תאילנד"><option value="סין"><option value="פיליפינים"><option value="אוזבקיסטן"><option value="מולדובה"><option value="נפאל"><option value="אחר"></datalist>
+<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 <a class="btn wa full" id="qs" target="_blank" rel="noopener" href="#">שליחה בוואטסאפ</a>
 </form>
 </div>
@@ -347,9 +349,13 @@ const reviews=[
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rg=document.getElementById('rg');
-if(reviews.length)rg.innerHTML=reviews.map(r=>'<figure class="rcard"><div class="rst" aria-label="'+(r.rating||5)+' מתוך 5">'+'★'.repeat(r.rating||5)+'</div><blockquote>'+esc(r.text)+'</blockquote><figcaption>'+esc(r.name)+'<span>'+esc([r.role,r.company].filter(Boolean).join(', '))+'</span></figcaption></figure>').join('');
-else rg.style.display='none';
-if(reviews.length)document.getElementById('rh').style.display='block';
+const showReviews=list=>{
+  rg.innerHTML=list.map(r=>{const n=Math.min(5,Math.max(1,parseInt(r.rating,10)||5));return '<figure class="rcard"><div class="rst" aria-label="'+n+' מתוך 5">'+'★'.repeat(n)+'</div><blockquote>'+esc(r.text)+'</blockquote><figcaption>'+esc(r.name)+'<span>'+esc([r.role,r.company].filter(Boolean).join(', '))+'</span></figcaption></figure>'}).join('');
+  rg.style.display=list.length?'':'none';
+  document.getElementById('rh').style.display=list.length?'block':'none';
+};
+showReviews(reviews);
+fetch('/api/reviews',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(list=>{if(Array.isArray(list))showReviews(list)}).catch(()=>{});
 
 const sb=document.getElementById('stars');let rate=5;
 const star='<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>';
@@ -358,16 +364,36 @@ const rf=document.getElementById('rf'),rb=document.getElementById('rvbtn');
 const rl={name:'שם',company:'חברה',role:'תפקיד',text:'ההמלצה'};
 const rup=()=>{sb.querySelectorAll('button').forEach(b=>{const on=+b.dataset.n<=rate;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
 let t='שלום, אני רוצה להשאיר המלצה על AA.\nדירוג: '+rate+'/5';
-rf.querySelectorAll('input,textarea').forEach(i=>{if(i.value.trim())t+='\n'+rl[i.name]+': '+i.value.trim()});
+rf.querySelectorAll('input,textarea').forEach(i=>{if(rl[i.name]&&i.value.trim())t+='\n'+rl[i.name]+': '+i.value.trim()});
 rb.href=WA+encodeURIComponent(t)};
 sb.addEventListener('click',e=>{const b=e.target.closest('button');if(b){rate=+b.dataset.n;rup()}});
 rf.addEventListener('input',rup);rf.addEventListener('submit',e=>e.preventDefault());rup();
+const rmsg=document.getElementById('rmsg');let rsending=false;
+rb.addEventListener('click',async e=>{
+  e.preventDefault();if(rsending)return;
+  const d={rating:rate};rf.querySelectorAll('input,textarea').forEach(i=>{if(i.name)d[i.name]=i.value.trim()});
+  if(!d.name||!d.text||d.text.length<3){rmsg.textContent='נא למלא שם וטקסט להמלצה.';return}
+  rsending=true;rmsg.textContent='שולח...';
+  try{
+    const r=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+    if(!r.ok)throw new Error();
+    rf.querySelectorAll('input,textarea').forEach(i=>{if(i.name)i.value=''});rate=5;rup();
+    rmsg.textContent='תודה רבה! ההמלצה התקבלה ותפורסם באתר לאחר אישור.';
+  }catch(err){
+    rmsg.innerHTML='לא הצלחנו לשלוח כרגע. אפשר לשלוח את ההמלצה <a href="'+rb.href+'" target="_blank" rel="noopener">בוואטסאפ</a>.';
+  }finally{rsending=false}
+});
 
 const f=document.getElementById('qf'),qs=document.getElementById('qs');
 const lb={name:'שם',company:'חברה',phone:'טלפון',city:'עיר מבוקשת',address:'כתובת / מיקום',origin:'מוצא העובדים',workers:'מספר עובדים',date:'מועד כניסה'};
 const fd=v=>{const m=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'/'+m[2]+'/'+m[1]:v};
-const upd=()=>{let t='שלום, אשמח לקבל הצעה למגורים לעובדים.';f.querySelectorAll('input').forEach(i=>{const v=i.value.trim();if(v)t+='\n'+lb[i.name]+': '+(i.name=='date'?fd(v):v)});qs.href=WA+encodeURIComponent(t)};
+const upd=()=>{let t='שלום, אשמח לקבל הצעה למגורים לעובדים.';f.querySelectorAll('input').forEach(i=>{const v=i.value.trim();if(v&&lb[i.name])t+='\n'+lb[i.name]+': '+(i.name=='date'?fd(v):v)});qs.href=WA+encodeURIComponent(t)};
 f.addEventListener('input',upd);f.addEventListener('change',upd);f.addEventListener('submit',e=>e.preventDefault());upd();
+qs.addEventListener('click',()=>{
+  const d={};f.querySelectorAll('input').forEach(i=>{if(i.name)d[i.name]=i.value.trim()});
+  if(!Object.entries(d).some(([k,v])=>k!=='website'&&v))return;
+  try{fetch('/api/leads',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).catch(()=>{})}catch(e){}
+});
 }
 </script>
 </body>

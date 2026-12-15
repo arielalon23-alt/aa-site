@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AA · ניהול לידים והמלצות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--k:#0B0D10;--g:#F2F1EE;--line:#DEDCD7;--mut:#5D6168;--wa:#168F45;--blue:#2F5BFF;--red:#B42318}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--g);color:var(--k);font:16px/1.5 Heebo,system-ui,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.hide{display:none!important}
+header{background:var(--k);color:#fff;position:sticky;top:0;z-index:5}
+header .in{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header img{height:44px;display:block}
+header .t{font-weight:700;font-size:17px}
+.ghost{background:transparent;color:#fff;border:1px solid #555;border-radius:8px;padding:8px 14px;min-height:40px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-weight:700;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px}
+.tab.on{background:var(--k);color:#fff;border-color:var(--k)}
+.badge{background:#E5484D;color:#fff;border-radius:999px;padding:0 8px;font-size:13px;min-width:22px;line-height:22px;text-align:center}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:38px;font-size:15px}
+.chip.on{background:var(--k);color:#fff;border-color:var(--k)}
+.search{flex:1 1 200px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;background:#fff;font-size:16px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.btn.dark{background:var(--k);color:#fff;border-color:var(--k)}
+.btn.wa{background:var(--wa);color:#fff;border-color:var(--wa)}
+.btn.red{color:var(--red)}
+.list{display:grid;gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.card.new{border-inline-start:4px solid #E5484D}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.nm{font-weight:800;font-size:18px}
+.co{color:var(--mut);font-size:15px}
+.when{color:var(--mut);font-size:13px;white-space:nowrap}
+.det{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 16px;margin:12px 0;font-size:15px}
+.det small{display:block;color:var(--mut);font-size:12px}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;background:#fff}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:70px;margin-top:10px;resize:vertical;font-size:15px}
+.saved{color:var(--wa);font-size:13px;margin-inline-start:6px}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.sec{font-weight:800;font-size:18px;margin:18px 0 10px}
+.stars{color:#C9A227;letter-spacing:2px}
+.rtext{margin:8px 0;font-size:17px}
+.st{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;background:var(--g)}
+.login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;text-align:center}
+.login img{height:90px;margin-bottom:10px}
+.login input{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;margin:14px 0 10px;min-height:48px}
+.login button{width:100%;min-height:48px;border:0;border-radius:10px;background:var(--k);color:#fff;font-weight:700;font-size:16px}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
+.note{color:var(--mut);font-size:14px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<section id="login" class="login hide">
+<img src="/logo-white.png" alt="AA" style="background:var(--k);border-radius:14px;padding:10px">
+<h1 style="margin:6px 0 0;font-size:22px">כניסה לניהול</h1>
+<p class="note" style="margin:6px 0 0">לידים והמלצות מהאתר</p>
+<form id="lf">
+<label for="pw" class="hide">סיסמה</label>
+<input id="pw" type="password" autocomplete="current-password" placeholder="סיסמה" required>
+<button type="submit">כניסה</button>
+</form>
+<div class="err" id="lerr"></div>
+</section>
+
+<div id="app" class="hide">
+<header><div class="in">
+<div style="display:flex;align-items:center;gap:12px"><img src="/logo-white.png" alt="AA"><span class="t">ניהול</span></div>
+<button class="ghost" id="logout" type="button">יציאה</button>
+</div></header>
+<main>
+<div class="tabs" role="tablist">
+<button class="tab on" id="tLeads" role="tab" type="button">לידים <span class="badge hide" id="bLeads"></span></button>
+<button class="tab" id="tRev" role="tab" type="button">המלצות <span class="badge hide" id="bRev"></span></button>
+</div>
+
+<section id="pLeads">
+<div class="bar" id="chips"></div>
+<div class="bar">
+<input class="search" id="q" type="search" placeholder="חיפוש לפי שם, טלפון, עיר...">
+<button class="btn" id="refresh" type="button">רענון</button>
+<a class="btn" href="/admin/api/leads.csv">ייצוא לאקסל</a>
+</div>
+<div class="list" id="leads"></div>
+</section>
+
+<section id="pRev" class="hide">
+<div id="revs"></div>
+</section>
+</main>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={new:'חדש',in_progress:'בטיפול',closed:'נסגר',irrelevant:'לא רלוונטי'};
+let leads=[],reviews=[],filter='all',tab='leads';
+
+async function api(url,opt={}){
+  const r=await fetch(url,{credentials:'same-origin',headers:{'Content-Type':'application/json'},...opt});
+  if(r.status===401){show(false);throw new Error('auth')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||'שגיאה');
+  return j;
+}
+function show(loggedIn){$('login').classList.toggle('hide',loggedIn);$('app').classList.toggle('hide',!loggedIn);if(!loggedIn)setTimeout(()=>$('pw').focus(),50)}
+
+function when(d){
+  const t=new Date(d),m=Math.round((Date.now()-t)/60000);
+  const rel=m<1?'עכשיו':m<60?'לפני '+m+' דק׳':m<1440?'לפני '+Math.round(m/60)+' שע׳':'לפני '+Math.round(m/1440)+' ימים';
+  return rel+' · '+t.toLocaleDateString('he-IL')+' '+t.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+}
+function waNum(p){let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='972'+d.slice(1);return d.length>=9?d:''}
+function fmtDate(v){const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+'/'+m[2]+'/'+m[1]:v}
+
+function renderChips(){
+  const c={all:leads.length};for(const k in LS)c[k]=leads.filter(l=>l.status===k).length;
+  $('chips').innerHTML=[['all','הכל'],...Object.entries(LS)].map(([k,n])=>'<button type="button" class="chip'+(filter===k?' on':'')+'" data-f="'+k+'">'+n+' ('+c[k]+')</button>').join('');
+  const nn=c.new;$('bLeads').textContent=nn;$('bLeads').classList.toggle('hide',!nn);
+}
+function renderLeads(){
+  renderChips();
+  const q=$('q').value.trim().toLowerCase();
+  const list=leads.filter(l=>(filter==='all'||l.status===filter)&&(!q||[l.name,l.company,l.phone,l.city,l.address,l.origin,l.notes].join(' ').toLowerCase().includes(q)));
+  if(!list.length){$('leads').innerHTML='<div class="empty">'+(leads.length?'אין לידים שמתאימים לסינון':'עדיין אין לידים. כל מי שימלא את טופס "בקשה להצעה" באתר יופיע כאן.')+'</div>';return}
+  $('leads').innerHTML=list.map(l=>{
+    const wa=waNum(l.phone);
+    const det=[['טלפון',l.phone],['עיר',l.city],['כתובת / מיקום',l.address],['מוצא העובדים',l.origin],['מספר עובדים',l.workers],['מועד כניסה',fmtDate(l.entry_date)]].filter(x=>x[1]).map(x=>'<div><small>'+x[0]+'</small>'+esc(x[1])+'</div>').join('');
+    const msg=encodeURIComponent('שלום'+(l.name?' '+l.name:'')+', כאן AA שירותי קרקע לעובדים זרים. קיבלנו את הפנייה שלך לגבי מגורים לעובדים'+(l.city?' ב'+l.city:'')+'.');
+    return '<article class="card'+(l.status==='new'?' new':'')+'" data-id="'+l.id+'">'+
+      '<div class="top"><div><div class="nm">'+esc(l.name||'ללא שם')+'</div>'+(l.company?'<div class="co">'+esc(l.company)+'</div>':'')+'</div><div class="when">'+when(l.created_at)+'</div></div>'+
+      '<div class="det">'+(det||'<div class="note">אין פרטים נוספים</div>')+'</div>'+
+      '<div class="act">'+
+        (wa?'<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+msg+'">וואטסאפ</a><a class="btn" href="tel:'+esc(l.phone)+'">חיוג</a>':'')+
+        '<label class="hide" for="s'+l.id+'">סטטוס</label><select id="s'+l.id+'" data-act="status">'+Object.entries(LS).map(([k,n])=>'<option value="'+k+'"'+(l.status===k?' selected':'')+'>'+n+'</option>').join('')+'</select>'+
+        '<button type="button" class="btn red" data-act="del">מחיקה</button><span class="saved" aria-live="polite"></span>'+
+      '</div>'+
+      '<label class="hide" for="n'+l.id+'">הערות</label><textarea id="n'+l.id+'" data-act="notes" placeholder="הערות מעקב (נשמר אוטומטית)">'+esc(l.notes)+'</textarea>'+
+    '</article>';
+  }).join('');
+}
+function renderReviews(){
+  const groups=[['pending','ממתינות לאישור'],['approved','מפורסמות באתר'],['hidden','מוסתרות']];
+  const pend=reviews.filter(r=>r.status==='pending').length;
+  $('bRev').textContent=pend;$('bRev').classList.toggle('hide',!pend);
+  if(!reviews.length){$('revs').innerHTML='<div class="empty">אין המלצות עדיין</div>';return}
+  $('revs').innerHTML=groups.map(([st,title])=>{
+    const list=reviews.filter(r=>r.status===st);
+    if(!list.length&&st!=='pending')return '';
+    return '<div class="sec">'+title+' ('+list.length+')</div><div class="list">'+(list.length?list.map(r=>{
+      const who=[r.role,r.company].filter(Boolean).join(', ');
+      const btns=st==='pending'?'<button type="button" class="btn dark" data-rs="approved">אישור ופרסום</button><button type="button" class="btn" data-rs="hidden">לא לפרסם</button>'
+        :st==='approved'?'<button type="button" class="btn" data-rs="hidden">הסתרה מהאתר</button>'
+        :'<button type="button" class="btn dark" data-rs="approved">פרסום באתר</button>';
+      return '<article class="card'+(st==='pending'?' new':'')+'" data-rid="'+r.id+'"><div class="top"><div class="stars" aria-label="'+r.rating+' מתוך 5">'+'★'.repeat(r.rating)+'</div><div class="when">'+when(r.created_at)+'</div></div>'+
+        '<p class="rtext">'+esc(r.text)+'</p><div><b>'+esc(r.name)+'</b>'+(who?' <span class="co">· '+esc(who)+'</span>':'')+'</div>'+
+        '<div class="act" style="margin-top:12px">'+btns+'<button type="button" class="btn red" data-rdel="1">מחיקה</button></div></article>';
+    }).join(''):'<div class="empty" style="padding:16px">אין המלצות שממתינות לאישור</div>')+'</div>';
+  }).join('');
+}
+
+async function load(){
+  try{
+    [leads,reviews]=await Promise.all([api('/admin/api/leads'),api('/admin/api/reviews')]);
+    renderLeads();renderReviews();
+  }catch(e){if(e.message!=='auth')$('leads').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+function setTab(t){tab=t;$('tLeads').classList.toggle('on',t==='leads');$('tRev').classList.toggle('on',t==='rev');$('pLeads').classList.toggle('hide',t!=='leads');$('pRev').classList.toggle('hide',t!=='rev');try{localStorage.setItem('aa_tab',t)}catch(e){}}
+
+$('tLeads').addEventListener('click',()=>setTab('leads'));
+$('tRev').addEventListener('click',()=>setTab('rev'));
+$('refresh').addEventListener('click',load);
+$('q').addEventListener('input',renderLeads);
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;renderLeads()}});
+
+$('leads').addEventListener('change',async e=>{
+  const card=e.target.closest('[data-id]');if(!card||e.target.dataset.act!=='status')return;
+  const id=card.dataset.id,l=leads.find(x=>String(x.id)===id);
+  try{Object.assign(l,await api('/admin/api/leads/'+id,{method:'PATCH',body:JSON.stringify({status:e.target.value})}));renderLeads()}catch(err){alert(err.message)}
+});
+$('leads').addEventListener('focusout',async e=>{
+  if(e.target.dataset.act!=='notes')return;
+  const card=e.target.closest('[data-id]'),id=card.dataset.id,l=leads.find(x=>String(x.id)===id);
+  if(l.notes===e.target.value)return;
+  try{Object.assign(l,await api('/admin/api/leads/'+id,{method:'PATCH',body:JSON.stringify({notes:e.target.value})}));card.querySelector('.saved').textContent='נשמר ✓';setTimeout(()=>{const s=card.querySelector('.saved');if(s)s.textContent=''},2000)}catch(err){alert(err.message)}
+});
+$('leads').addEventListener('click',async e=>{
+  if(e.target.dataset.act!=='del')return;
+  const id=e.target.closest('[data-id]').dataset.id;
+  if(!confirm('למחוק את הליד לצמיתות?'))return;
+  try{await api('/admin/api/leads/'+id,{method:'DELETE'});leads=leads.filter(x=>String(x.id)!==id);renderLeads()}catch(err){alert(err.message)}
+});
+$('revs').addEventListener('click',async e=>{
+  const card=e.target.closest('[data-rid]');if(!card)return;const id=card.dataset.rid;
+  try{
+    if(e.target.dataset.rs){const r=await api('/admin/api/reviews/'+id,{method:'PATCH',body:JSON.stringify({status:e.target.dataset.rs})});reviews=reviews.map(x=>String(x.id)===id?r:x);renderReviews()}
+    else if(e.target.dataset.rdel){if(!confirm('למחוק את ההמלצה לצמיתות?'))return;await api('/admin/api/reviews/'+id,{method:'DELETE'});reviews=reviews.filter(x=>String(x.id)!==id);renderReviews()}
+  }catch(err){alert(err.message)}
+});
+
+$('lf').addEventListener('submit',async e=>{
+  e.preventDefault();$('lerr').textContent='';
+  try{await api('/admin/login',{method:'POST',body:JSON.stringify({password:$('pw').value})});$('pw').value='';show(true);load()}
+  catch(err){$('lerr').textContent=err.message==='auth'?'סיסמה שגויה':err.message}
+});
+$('logout').addEventListener('click',async()=>{await fetch('/admin/logout',{method:'POST'});show(false)});
+
+(async()=>{
+  try{const t=localStorage.getItem('aa_tab');if(t==='rev')setTab('rev')}catch(e){}
+  const me=await fetch('/admin/api/me',{credentials:'same-origin'}).then(r=>r.json()).catch(()=>({}));
+  if(me.admin){show(true);load()}else{show(false);if(me.passwordSet===false)$('lerr').textContent='עדיין לא הוגדרה סיסמה לניהול';else if(me.db===false)$('lerr').textContent='המערכת עדיין לא מחוברת למסד הנתונים'}
+  setInterval(()=>{if(!$('app').classList.contains('hide')&&!document.hidden&&!document.activeElement?.matches('textarea'))load()},60000);
+})();
+}
+</script>
+</body>
+</html>
